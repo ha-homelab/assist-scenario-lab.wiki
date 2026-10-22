@@ -1,8 +1,39 @@
 # Recorded voice scenario evaluation
 
+<!-- language-navigation:start -->
+<p dir="ltr">
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide" lang="en" dir="ltr">English</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-ar" lang="ar" dir="rtl">العربية</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-bn" lang="bn" dir="ltr">বাংলা</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-cs" lang="cs" dir="ltr">Čeština</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-de" lang="de" dir="ltr">Deutsch</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-es" lang="es" dir="ltr">Español</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-fa" lang="fa" dir="rtl">فارسی</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-fr" lang="fr" dir="ltr">Français</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-he" lang="he" dir="rtl">עברית</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-hi" lang="hi" dir="ltr">हिन्दी</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-id" lang="id" dir="ltr">Bahasa Indonesia</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-it" lang="it" dir="ltr">Italiano</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-ja" lang="ja" dir="ltr">日本語</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-ko" lang="ko" dir="ltr">한국어</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-nl" lang="nl" dir="ltr">Nederlands</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-pl" lang="pl" dir="ltr">Polski</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-pt" lang="pt" dir="ltr">Português</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-RU" lang="ru" dir="ltr">Русский</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-th" lang="th" dir="ltr">ไทย</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-tr" lang="tr" dir="ltr">Türkçe</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-uk" lang="uk" dir="ltr">Українська</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-vi" lang="vi" dir="ltr">Tiếng Việt</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-zh-Hans" lang="zh-Hans" dir="ltr">简体中文</a> ·
+<a href="https://github.com/ha-homelab/assist-scenario-lab/wiki/Guide-zh-Hant" lang="zh-Hant" dir="ltr">繁體中文</a>
+</p>
+<!-- language-navigation:end -->
+
 ## Installation and boundaries
 
 Install from a checkout with `python3 -m pip install .` in a virtual environment. Python 3.11+ is supported. There are no runtime dependencies beyond Python. `assist-lab --help --lang en` lists commands; `ru`, `de` and `es` also work. The module entry point is `python3 -m assist_scenario_lab`.
+
+File loading requires the OS flags `O_NOFOLLOW` and `O_NONBLOCK`, available on Linux and macOS. Without either, the CLI returns exit 2 with `unsupported_platform` before opening input. The in-memory Python evaluation and import APIs do not require these flags.
 
 This is an offline evaluator, not a satellite firmware, acoustic detector, live collector, HA integration or complete benchmark. Run actual product UAT with the appropriate firmware tools. Supply the resulting bounded evidence to this tool only after reviewing privacy.
 
@@ -46,6 +77,7 @@ Define an expected intent and target before running a trial. Specify the start e
 - `stage`: a stage is unknown or duplicated; check whether two runs were concatenated.
 - `audible_origin` / `conflicting_audible`: playback metadata cannot stand in for hearing sound.
 - Exit 3 after a successful API: expected until required observations are recorded.
+- `unsupported_platform`: the OS lacks `O_NOFOLLOW` or `O_NONBLOCK`; use an environment that provides both (Linux or macOS). Input is refused before opening it, rather than weakening symlink or FIFO checks.
 - `file_size_type`: regular UTF-8 JSON only, at most 2 MiB. Directories, FIFOs and final-component symlinks are rejected. Parent directory symlinks are not a sandbox boundary.
 - `number`: no negative, non-finite, boolean or over-12-hour timestamps.
 
@@ -53,8 +85,8 @@ Errors print a translated summary and stable code, not source contents or local 
 
 ## Architecture, translations and sources
 
-![Offline flow](https://raw.githubusercontent.com/ha-homelab/assist-scenario-lab/main/assets/architecture.svg)
+![Offline flow](https://raw.githubusercontent.com/ha-homelab/assist-scenario-lab/303ffef906a2dbfce6683eb17970821c7270e938/assets/architecture.svg)
 
-`core.py` handles pure validation/import/evaluation; `cli.py` renders formats; `locales/*.json` contains four catalogs. Tests require catalog key parity. Machine keys and diagnostic codes are not translated. Full guides are English/Russian; German/Spanish provide CLI and README coverage. Contribute additional reference translations with parity tests and reviewed examples.
+`core.py` handles pure validation/import/evaluation; `cli.py` renders formats; `locales/*.json` contains four catalogs. Tests require catalog key parity. Machine keys and diagnostic codes are not translated. Full guides cover the 24 ha-homelab documentation languages; CLI and README coverage remains English, Russian, German and Spanish. Contribute additional reference translations with parity tests and reviewed examples.
 
 Protocol mapping checked against [Home Assistant Assist documentation](https://developers.home-assistant.io/docs/voice/pipelines/) and [HA 2026.10.0 event models](https://github.com/home-assistant/core/blob/2026.10.0/homeassistant/components/assist_pipeline/models.py). Satellite lifecycle is documented in [the official entity guide](https://developers.home-assistant.io/docs/core/entity/assist-satellite/). These upstream APIs do not promise acoustic verification; separating it here is a design decision.
